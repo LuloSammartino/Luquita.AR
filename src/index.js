@@ -8,8 +8,9 @@ import { Telegram,telegramError } from './telegram.js';
 import { transcribe } from './audio.js';
 import { parseExpense,categories } from './parser.js';
 import { DatabaseSync } from 'node:sqlite';
+import { readReceipt,ReceiptError } from './receipt.js';
 
-const help='Soy Luquita. Mandame un gasto o ingreso, por texto o audio.\nEjemplos:\n• 8500 supermercado\n• Gasté veinte mil pesos en nafta\n• 500000 sueldo\n• 3500 higiene 14/11/2026\n\nSiempre te pido confirmar antes de guardar. Para corregir, cancelá y mandá otro mensaje.\n/categorias — categorías disponibles\n/pendientes — registros en espera\n/ayuda — ver esta ayuda';
+const help='Soy Luquita. Mandame un gasto o ingreso, por texto, audio o comprobante PDF con texto.\nEjemplos:\n• 8500 supermercado\n• Gasté veinte mil pesos en nafta\n• 500000 sueldo\n• 3500 higiene 14/11/2026\n• PDF con “Peaje” en el comentario (opcional)\n\nSiempre te pido confirmar antes de guardar. Para corregir, cancelá y mandá otro mensaje.\n/categorias — categorías disponibles\n/pendientes — registros en espera\n/ayuda — ver esta ayuda';
 const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'}).format(n);
 const c=config();
 await mkdir(c.dataDir,{recursive:true});
@@ -51,6 +52,11 @@ async function processJob(job){
       }
       store.set(job.id,'invalid',{message:answer});return;
     }
+    if(m.document){
+      try{store.set(job.id,'preview',await readReceipt(telegram,m,{timestamp:m.date*1000,timeZone:c.timeZone,year:c.year}));}
+      catch(error){if(!(error instanceof ReceiptError)) throw error;store.set(job.id,'invalid',{message:error.message});}
+      return;
+    }
     let text=m.text;
     if(!text&&(m.voice||m.audio)){
       const audio=m.voice||m.audio;
@@ -58,7 +64,7 @@ async function processJob(job){
       if(audio.duration>180||audio.file_size>20*1024*1024){store.set(job.id,'invalid',{message:'Mandame un audio de hasta 3 minutos y 20 MB.'});return;}
       text=await transcribe(telegram,audio.file_id,c);
     }
-    if(!text){store.set(job.id,'invalid',{message:'Mandame texto o una nota de voz.'});return;}
+    if(!text){store.set(job.id,'invalid',{message:'Mandame texto, una nota de voz o un comprobante PDF.'});return;}
     try {store.set(job.id,'preview',parseExpense(text,{timestamp:m.date*1000,timeZone:c.timeZone,year:c.year}));}
     catch(error){store.set(job.id,'invalid',{message:error.message+'\nVolvé a enviarlo corregido.'});}
   } else if(job.state==='preview'){

@@ -13,6 +13,7 @@ Cuando confirmás, guarda el movimiento en Google Sheets y actualiza el resumen 
 ## Qué podés hacer
 
 - Registrar gastos e ingresos mediante texto o notas de voz.
+- Enviar comprobantes PDF con texto y extraer su monto para revisarlo antes de guardar. Podés indicar la categoría en el comentario del archivo, por ejemplo “Peaje”.
 - Clasificar movimientos en categorías como alimentación, nafta, alquiler, entretenimiento o sueldo.
 - Usar la fecha del mensaje, indicar “ayer” o escribir una fecha específica.
 - Confirmar o cancelar cada movimiento antes de guardarlo.
@@ -30,6 +31,8 @@ Así, Telegram sirve para anotar rápidamente y la planilla para consultar tus c
 Las notas de voz se transcriben con Whisper en el equipo donde corre Luquita. El audio no se envía a un proveedor externo de IA para transcribirlo y no hace falta pagar una API por cada mensaje. Telegram y Google Sheets sí requieren conexión a internet.
 
 La interpretación utiliza reglas y categorías definidas. Puede pedirte que reformules un mensaje si encuentra datos ambiguos; por eso, siempre te muestra el resultado antes de registrarlo.
+
+Los comprobantes PDF se leen localmente desde Node.js, sin una API de IA ni Python. Acepta archivos de hasta 20 MB y 10 páginas. Busca importes identificados como total, monto o importe; si no encuentra uno claro, pide que lo escribas. Reconoce TelePASE como Peaje y, sin otra categoría en el comentario, usa Otros para los demás comprobantes. La fecha es la del mensaje, salvo que indiques DD/MM/AAAA en el comentario. No realiza OCR de escaneos ni lee archivos protegidos con contraseña.
 
 ## Pensada para uso personal
 

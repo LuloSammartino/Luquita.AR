@@ -11,7 +11,9 @@
   "type": "module",
   "dependencies": {
     "dotenv": "^18.0.10",
-    "google-auth-library": "^11.3.4"
+    "google-auth-library": "^11.3.4",
+    "pdf-parse": "^2.4.5",
+    "undici": "^7.30.3"
   },
   "private": true,
   "engines": {
